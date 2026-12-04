@@ -35,6 +35,7 @@ constexpr uintptr_t kMbWord1Offset = 0xCu;
 
 constexpr uint32_t kMcrMaxMbMask = 0x0000007Fu;
 constexpr uint32_t kMcrIdamMask = 3u << 8;
+constexpr uint32_t kMcrAen = 1u << 12;
 constexpr uint32_t kMcrIrmq = 1u << 16;
 constexpr uint32_t kMcrSrxDis = 0x00020000u;
 constexpr uint32_t kMcrLpmAck = 0x00100000u;
@@ -255,6 +256,7 @@ bool can_begin(uint32_t bitrate)
     if (!wait_until_set(CAN0_MCR, kMcrFrzAck, kInitTimeoutUs))
         return false;
 
+    CAN0_MCR |= kMcrAen; // Enable the TX mailbox abort mechanism in Freeze mode.
     CAN0_CTRL1 = kCtrl1Timing500k;
     // RFFN=0: eight filter words; FIFO first; standard data frames only.
     CAN0_CTRL2 = 0u;
